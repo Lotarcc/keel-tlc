@@ -1,0 +1,42 @@
+name: Tell us whether it works
+description: You tried Keel with Epic, the demo, Linux, a new game version, or next to another mod tool.
+labels: [compatibility]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you, this helps a lot. "It just works" is worth a report too. Make a copy of your saves before you try things.
+  - type: input
+    id: setup
+    attributes:
+      label: What did you try it with?
+      placeholder: Steam Deck, or UE4SS 4.0.0 at the same time, or a new game version
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Did it work?
+      options:
+        - Everything I tried
+        - Partly
+        - Not at all
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions of Keel and of the game
+      placeholder: Keel 0.9.0, game 0.12.0.656598
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What did you do, and what did you see?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: keel.log
+      description: Drop the file in. Everybody can read this page, so look through it first.

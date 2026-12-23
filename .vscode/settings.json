@@ -1,0 +1,20 @@
+{
+    "files.associations": {
+        "*.ini": "ini",
+        "*.hpp": "cpp"
+    },
+    "files.exclude": {
+        "build": true
+    },
+    "C_Cpp.files.exclude": {
+        "build": true
+    },
+    "editor.rulers": [
+        120
+    ],
+    "C_Cpp.formatting": "clangFormat",
+    "C_Cpp.codeAnalysis.exclude": {
+        "build": true,
+        "**/third_party": true
+    }
+}

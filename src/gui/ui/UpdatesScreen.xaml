@@ -1,0 +1,57 @@
+<local:Screen x:Class="Keel.Manager.UpdatesScreen"
+              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:local="clr-namespace:Keel.Manager">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24,24,24,12">
+            <DockPanel>
+                <Button x:Name="CheckButton" DockPanel.Dock="Right" VerticalAlignment="Center" Click="CheckNow">Check now</Button>
+                <TextBlock Style="{StaticResource Title}">Updates</TextBlock>
+            </DockPanel>
+
+            <StackPanel x:Name="Offline" MaxWidth="640" HorizontalAlignment="Left" Margin="0,18,0,0" Visibility="Collapsed">
+                <TextBlock Style="{StaticResource Heading}">Keel Manager is offline until you allow this</TextBlock>
+                <TextBlock Style="{StaticResource Body}" Margin="0,8,0,0">It can look for new versions of Keel and of mods that name a GitHub page. If you allow it, this is all it does online:</TextBlock>
+                <TextBlock Style="{StaticResource Body}" FontWeight="SemiBold" Margin="0,14,0,0">api.github.com</TextBlock>
+                <TextBlock Style="{StaticResource Body}">It is asked for the releases of the projects below when you open this page, at most once a day, and when you click Check now.</TextBlock>
+                <TextBlock Style="{StaticResource Body}" FontWeight="SemiBold" Margin="0,10,0,0">github.com and githubusercontent.com</TextBlock>
+                <TextBlock Style="{StaticResource Body}">They send an update when you click Update.</TextBlock>
+                <TextBlock Style="{StaticResource Body}" Margin="0,14,0,0">GitHub sees your IP address, which of these projects you ask about, and the name and version of this program. Nothing else about you, your mods or your PC is sent, and nothing goes to the makers of Keel.</TextBlock>
+                <TextBlock Style="{StaticResource Body}" FontWeight="SemiBold" Margin="0,18,0,4">Projects it would ask about</TextBlock>
+                <TextBlock x:Name="Projects" Style="{StaticResource Body}" Foreground="{DynamicResource Muted}" />
+                <TextBlock Style="{StaticResource Note}" Margin="0,18,0,0">You can turn it off again on this page. Without it, use the web pages of your mods to look for new versions.</TextBlock>
+                <Button x:Name="AllowButton" Style="{StaticResource Primary}" HorizontalAlignment="Left" Margin="0,16,0,0" Click="Allow">Allow looking for updates</Button>
+            </StackPanel>
+
+            <StackPanel x:Name="OnlinePart" Visibility="Collapsed">
+                <TextBlock x:Name="Asked" Style="{StaticResource Note}" Margin="0,6,0,18" />
+                <ItemsControl x:Name="List" Focusable="False" AutomationProperties.Name="Updates">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource CardBox}">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                                        <Button Style="{StaticResource Quiet}" MinHeight="34" Click="OpenPage" Content="{Binding PageText}" AutomationProperties.Name="{Binding PageName}" />
+                                        <Button x:Name="Get" Style="{StaticResource Primary}" Margin="8,0,0,0" Click="Update" Visibility="{Binding CanUpdate, Converter={StaticResource IfTrue}}" AutomationProperties.Name="{Binding UpdateName}">Update</Button>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,16,0">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap" />
+                                        <TextBlock x:Name="State" Text="{Binding State}" Style="{StaticResource Body}" Foreground="{DynamicResource Muted}" Margin="0,2,0,0" />
+                                        <TextBlock Text="{Binding Notes}" Style="{StaticResource Body}" MaxHeight="320" TextTrimming="CharacterEllipsis" Margin="0,10,0,0" Visibility="{Binding HasNotes, Converter={StaticResource IfTrue}}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Failed}" Value="True">
+                                    <Setter TargetName="State" Property="Foreground" Value="{DynamicResource Bad}" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock x:Name="Silent" Style="{StaticResource Note}" Margin="0,8,0,0" />
+                <Button Style="{StaticResource Quiet}" HorizontalAlignment="Left" Margin="-8,14,0,0" Click="Forbid">Stop looking for updates online</Button>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</local:Screen>

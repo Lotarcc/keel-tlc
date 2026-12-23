@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A security problem
+    url: https://github.com/Lotarcc/keel-tlc/security/advisories/new
+    about: Please report it privately. Only the maintainer can read it.
+  - name: The dock crane
+    url: https://github.com/Lotarcc/keel-dock-crane/issues/new/choose
+    about: Problems with the crane belong to the crane's own page.
+  - name: Something else is wrong with my game
+    url: https://github.com/Lotarcc/keel-tlc/blob/main/docs/players/troubleshooting.md
+    about: Common problems and what to do about them.

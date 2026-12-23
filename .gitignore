@@ -1,0 +1,34 @@
+# what the build makes
+/build/
+bin/
+obj/
+*.pdb
+*.dll
+*.exe
+*.zip
+
+# editors
+.vs/
+.idea/
+*.user
+*.suo
+.vscode/*
+!.vscode/settings.json
+!.vscode/c_cpp_properties.json
+!.vscode/extensions.json
+
+# written by Keel or the game, or taken out of the game: never part of this repository
+keel.log
+keel.log.prev
+*.dmp
+*.sav
+*.usmap
+*.uasset
+*.uexp
+*.umap
+*.pak
+*.utoc
+*.ucas
+
+# scripts leave these behind
+__pycache__/

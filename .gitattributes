@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.pak binary
+*.utoc binary
+*.ucas binary
+# exactly as their authors published them
+third_party/** -text linguist-vendored

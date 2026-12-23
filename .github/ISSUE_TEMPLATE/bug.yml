@@ -1,0 +1,77 @@
+name: Something does not work
+description: Keel, Keel Manager or keelctl does not do what it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please look at [When something goes wrong](https://github.com/Lotarcc/keel-tlc/blob/main/docs/players/troubleshooting.md) first. It solves most problems faster than we can.
+        If one mod does not work and others do, please tell the author of that mod.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did you see instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen too?
+      placeholder: |
+        1. Start the game
+        2. Open MODS
+        3. ...
+  - type: input
+    id: keel
+    attributes:
+      label: Version of Keel
+      placeholder: 0.9.0
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Version of the game
+      description: The number that the game or keel.log shows.
+      placeholder: 0.12.0.656598
+    validations:
+      required: true
+  - type: dropdown
+    id: store
+    attributes:
+      label: Where is your game from?
+      options:
+        - Steam on Windows
+        - Steam on Linux or Steam Deck
+        - Epic
+        - The demo
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Which mods and other mod tools do you use?
+      description: Also name UE4SS, DML, AssetBridge, Vortex and so on.
+  - type: textarea
+    id: log
+    attributes:
+      label: The report or the log
+      description: |
+        Drop in the zip file that `keelctl report` or Keel Manager makes, or keel.log from `Voyage\Binaries\Win64\keel`.
+        Everybody can read this page: look through it first and take out what you do not want to show.
+    validations:
+      required: true
+  - type: dropdown
+    id: without
+    attributes:
+      label: Does it also happen without Keel?
+      description: |
+        To find out, add -nokeel to the launch options in Steam and start the game. If it still happens, it is not Keel.
+        **Use a new game for this, or do not save.** In a save you play with mods, what the mods added would be lost. [More about saves](https://github.com/Lotarcc/keel-tlc/blob/main/docs/players/saves.md).
+      options:
+        - "No, only with Keel"
+        - I have not tried
+        - It has nothing to do with the running game
+    validations:
+      required: true

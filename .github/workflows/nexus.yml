@@ -1,0 +1,50 @@
+name: Nexus Mods
+
+# Off unless the repository variable NEXUS_UPLOAD is "true". Copies a release that a person has published to Nexus Mods,
+# after a reviewer of the environment "nexus" agreed. See "Making a release" in CONTRIBUTING.md.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    if: vars.NEXUS_UPLOAD == 'true' && !github.event.release.prerelease
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: nexus
+    steps:
+      - name: Take the files of the release
+        id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="${TAG#v}"
+          gh release download "$TAG" --pattern "Keel-$version.zip" --pattern "KeelManager-$version.zip" --pattern SHA256SUMS
+          sha256sum --check --strict --ignore-missing SHA256SUMS
+          for f in ./*.zip; do gh attestation verify "$f" --repo "$GH_REPO"; done
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Keel
+        uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2 # v1.0.0-beta.11
+        with:
+          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
+          file_id: ${{ vars.NEXUS_FILE_ID_KEEL }}
+          filename: Keel-${{ steps.files.outputs.version }}.zip
+          display_name: Keel
+          version: ${{ steps.files.outputs.version }}
+
+      - name: Upload Keel Manager
+        if: vars.NEXUS_FILE_ID_MANAGER != ''
+        uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2 # v1.0.0-beta.11
+        with:
+          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
+          file_id: ${{ vars.NEXUS_FILE_ID_MANAGER }}
+          filename: KeelManager-${{ steps.files.outputs.version }}.zip
+          display_name: Keel Manager
+          version: ${{ steps.files.outputs.version }}
+          category: optional

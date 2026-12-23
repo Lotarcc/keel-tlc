@@ -1,0 +1,14 @@
+LIBRARY dsound
+EXPORTS
+    DirectSoundCreate = keel_DirectSoundCreate @1
+    DirectSoundEnumerateA = keel_DirectSoundEnumerateA @2
+    DirectSoundEnumerateW = keel_DirectSoundEnumerateW @3
+    DllCanUnloadNow = keel_DllCanUnloadNow @4 PRIVATE
+    DllGetClassObject = keel_DllGetClassObject @5 PRIVATE
+    DirectSoundCaptureCreate = keel_DirectSoundCaptureCreate @6
+    DirectSoundCaptureEnumerateA = keel_DirectSoundCaptureEnumerateA @7
+    DirectSoundCaptureEnumerateW = keel_DirectSoundCaptureEnumerateW @8
+    GetDeviceID = keel_GetDeviceID @9
+    DirectSoundFullDuplexCreate = keel_DirectSoundFullDuplexCreate @10
+    DirectSoundCreate8 = keel_DirectSoundCreate8 @11
+    DirectSoundCaptureCreate8 = keel_DirectSoundCaptureCreate8 @12

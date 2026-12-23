@@ -1,0 +1,150 @@
+<local:Screen x:Class="Keel.Manager.SettingsScreen"
+              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:local="clr-namespace:Keel.Manager">
+    <local:Screen.Resources>
+        <DataTemplate x:Key="Toggle">
+            <CheckBox Style="{StaticResource Switch}" HorizontalAlignment="Right" IsChecked="{Binding On}" AutomationProperties.Name="{Binding Setting.Name}" AutomationProperties.HelpText="{Binding Setting.About}" />
+        </DataTemplate>
+        <DataTemplate x:Key="Number">
+            <TextBox Width="96" HorizontalAlignment="Right" Text="{Binding Value, UpdateSourceTrigger=LostFocus}" KeyDown="EnterSaves" AutomationProperties.Name="{Binding Setting.Name}" AutomationProperties.HelpText="{Binding Setting.About}" />
+        </DataTemplate>
+        <DataTemplate x:Key="Range">
+            <DockPanel>
+                <TextBox DockPanel.Dock="Right" Width="76" Margin="12,0,0,0" Text="{Binding Value, UpdateSourceTrigger=LostFocus}" KeyDown="EnterSaves" AutomationProperties.Name="{Binding Setting.Name}" AutomationProperties.HelpText="{Binding Setting.About}" />
+                <Slider VerticalAlignment="Center" Minimum="{Binding Setting.Min, Mode=OneTime}" Maximum="{Binding Setting.Max, Mode=OneTime}" TickFrequency="{Binding SmallStep, Mode=OneTime}" IsSnapToTickEnabled="{Binding Snaps, Mode=OneTime}"
+                        SmallChange="{Binding SmallStep, Mode=OneTime}" LargeChange="{Binding LargeStep, Mode=OneTime}" Value="{Binding Number}" AutomationProperties.Name="{Binding Setting.Name}" AutomationProperties.HelpText="{Binding Setting.About}" />
+            </DockPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="Choice">
+            <ComboBox ItemsSource="{Binding Setting.Choices, Mode=OneTime}" SelectedItem="{Binding Value}" AutomationProperties.Name="{Binding Setting.Name}" AutomationProperties.HelpText="{Binding Setting.About}" />
+        </DataTemplate>
+        <DataTemplate x:Key="Key">
+            <local:KeyBox Key="{Binding Value}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Setting.Name}" AutomationProperties.HelpText="{Binding Setting.About}" />
+        </DataTemplate>
+        <DataTemplate x:Key="Color">
+            <StackPanel>
+                <DockPanel>
+                    <TextBox DockPanel.Dock="Right" Width="104" Margin="12,0,0,0" Text="{Binding Value, UpdateSourceTrigger=LostFocus}" KeyDown="EnterSaves" AutomationProperties.Name="{Binding Setting.Name}" AutomationProperties.HelpText="Red, green and blue as #RRGGBB" />
+                    <ToggleButton x:Name="Mix" Style="{StaticResource AnyButton}" Padding="4" HorizontalContentAlignment="Stretch" ToolTip="Mix a colour" AutomationProperties.Name="Mix a colour">
+                        <Border Height="24" CornerRadius="3" Background="{Binding Opaque}" />
+                    </ToggleButton>
+                </DockPanel>
+                <Grid Margin="0,8,0,0" Visibility="{Binding IsChecked, ElementName=Mix, Converter={StaticResource IfTrue}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="54" />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
+                    <TextBlock Style="{StaticResource Note}" VerticalAlignment="Center">Red</TextBlock>
+                    <Slider Grid.Column="1" Maximum="255" SmallChange="1" LargeChange="16" Value="{Binding Red}" AutomationProperties.Name="Red" />
+                    <TextBlock Grid.Row="1" Style="{StaticResource Note}" VerticalAlignment="Center">Green</TextBlock>
+                    <Slider Grid.Row="1" Grid.Column="1" Maximum="255" SmallChange="1" LargeChange="16" Value="{Binding Green}" AutomationProperties.Name="Green" />
+                    <TextBlock Grid.Row="2" Style="{StaticResource Note}" VerticalAlignment="Center">Blue</TextBlock>
+                    <Slider Grid.Row="2" Grid.Column="1" Maximum="255" SmallChange="1" LargeChange="16" Value="{Binding Blue}" AutomationProperties.Name="Blue" />
+                </Grid>
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="Text">
+            <TextBox Text="{Binding Value, UpdateSourceTrigger=LostFocus}" KeyDown="EnterSaves" AutomationProperties.Name="{Binding Setting.Name}" AutomationProperties.HelpText="{Binding Setting.About}" />
+        </DataTemplate>
+    </local:Screen.Resources>
+    <DockPanel Margin="24,24,24,12">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <Button Style="{StaticResource Quiet}" HorizontalAlignment="Left" Margin="-8,-6,0,4" Click="Back" AutomationProperties.Name="Back to the mods">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE72B;" FontFamily="{StaticResource Icons}" FontSize="12" VerticalAlignment="Center" Margin="0,1,8,0" />
+                    <TextBlock>Mods</TextBlock>
+                </StackPanel>
+            </Button>
+            <DockPanel>
+                <Button x:Name="ResetAll" DockPanel.Dock="Right" VerticalAlignment="Center" Click="ResetEverything">Reset all to default&#x2026;</Button>
+                <TextBlock x:Name="Head" Style="{StaticResource Title}" />
+            </DockPanel>
+            <TextBlock x:Name="Intro" Style="{StaticResource Note}" Margin="0,6,0,0" />
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,8,-12,0" Padding="0,0,12,0">
+            <ItemsControl x:Name="Groups" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="0,8,0,14">
+                            <TextBlock Text="{Binding Name}" Style="{StaticResource Heading}" Margin="0,0,0,8" />
+                            <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,10">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition />
+                                                    <ColumnDefinition Width="300" />
+                                                    <ColumnDefinition Width="44" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Margin="0,0,24,0" VerticalAlignment="Center">
+                                                    <DockPanel LastChildFill="False">
+                                                        <TextBlock Text="{Binding Setting.Name}" Style="{StaticResource Body}" />
+                                                        <Border Style="{StaticResource Badge}" Visibility="{Binding Setting.Restart, Converter={StaticResource IfTrue}}">
+                                                            <TextBlock>After a restart of the game</TextBlock>
+                                                        </Border>
+                                                    </DockPanel>
+                                                    <TextBlock Text="{Binding Setting.About}" x:Name="About" Style="{StaticResource Note}" Margin="0,2,0,0" />
+                                                </StackPanel>
+                                                <ContentControl Grid.Column="1" Focusable="False" Content="{Binding}" VerticalAlignment="Center">
+                                                    <ContentControl.Style>
+                                                        <Style TargetType="ContentControl">
+                                                            <Setter Property="ContentTemplate" Value="{StaticResource Text}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Setting.Kind}" Value="Toggle">
+                                                                    <Setter Property="ContentTemplate" Value="{StaticResource Toggle}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Setting.Kind}" Value="Number">
+                                                                    <Setter Property="ContentTemplate" Value="{StaticResource Number}" />
+                                                                </DataTrigger>
+                                                                <MultiDataTrigger>
+                                                                    <MultiDataTrigger.Conditions>
+                                                                        <Condition Binding="{Binding Setting.Kind}" Value="Number" />
+                                                                        <Condition Binding="{Binding Setting.HasRange}" Value="True" />
+                                                                    </MultiDataTrigger.Conditions>
+                                                                    <Setter Property="ContentTemplate" Value="{StaticResource Range}" />
+                                                                </MultiDataTrigger>
+                                                                <DataTrigger Binding="{Binding Setting.Kind}" Value="Choice">
+                                                                    <Setter Property="ContentTemplate" Value="{StaticResource Choice}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Setting.Kind}" Value="Key">
+                                                                    <Setter Property="ContentTemplate" Value="{StaticResource Key}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Setting.Kind}" Value="Color">
+                                                                    <Setter Property="ContentTemplate" Value="{StaticResource Color}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </ContentControl.Style>
+                                                </ContentControl>
+                                                <Button x:Name="Reset" Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE7A7;" HorizontalAlignment="Right" VerticalAlignment="Center" Click="ResetOne" ToolTip="{Binding DefaultText}">
+                                                    <AutomationProperties.Name>
+                                                        <Binding Path="Setting.Name" StringFormat="Reset {0} to default" />
+                                                    </AutomationProperties.Name>
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsDefault}" Value="True">
+                                                <Setter TargetName="Reset" Property="Visibility" Value="Hidden" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Setting.About}" Value="">
+                                                <Setter TargetName="About" Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</local:Screen>
