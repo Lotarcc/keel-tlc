@@ -4,6 +4,13 @@ What changed for players and mod authors. The format follows [Keep a Changelog](
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-24
+
+### For mod authors
+
+- `leave_behind` and `leave_everything`: what a mod made can stay in the world when it is reloaded or switched off, so that what the player built on it does not fall. [How](docs/authors/saves.md#when-your-mod-is-reloaded-or-switched-off)
+- `keel/ground.hpp`: players who save on a floor that only your mod has are back on it after loading. [How](docs/authors/saves.md#floors-that-only-your-mod-has)
+
 ## [0.9.1] - 2026-12-24
 
 ### For players
@@ -46,5 +53,6 @@ The first public version, a beta. Tested with the Steam version of the game, bui
 - The files are not signed, so Smart App Control in Windows 11 can block them.
 - When Keel does not recognise the game, mods with `.pak` files are still loaded.
 
+[0.9.2]: https://github.com/Lotarcc/keel-tlc/releases/tag/v0.9.2
 [0.9.1]: https://github.com/Lotarcc/keel-tlc/releases/tag/v0.9.1
 [0.9.0]: https://github.com/Lotarcc/keel-tlc/releases/tag/v0.9.0

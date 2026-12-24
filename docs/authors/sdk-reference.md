@@ -7,6 +7,7 @@ Everything in the C++ headers, with a small example each. [How C++ mods work](na
 | [`keel/keel.hpp`](#the-basics-keelhpp) | the mod itself, objects, hooks, events, settings, saves, drawing |
 | [`keel/math.hpp`](#math-mathhpp) | vectors, turns, transforms |
 | [`keel/world.hpp`](#the-world-worldhpp) | places, moving, spawning, traces, the player |
+| [`keel/ground.hpp`](#ground-groundhpp) | floors that only your mod has, and players who save on them |
 | [`keel/input.hpp`](#input-inputhpp) | keys, the mouse, taking the controls |
 | [`keel/kit.hpp`](#the-kit-kithpp) | settings with a type, colours, materials, sounds |
 | [`keel/hints.hpp`](#key-hints-hintshpp) | key hints in the game's own look |
@@ -370,6 +371,18 @@ for (auto& who : keel::overlap(at, 300, "Character", {player.pawn})) keel::log(w
 ```cpp
 if (auto hit = player.aim(500); hit && hit.actor == door) keel::notify("A door");
 ```
+
+## Ground: ground.hpp
+
+| | |
+|---|---|
+| `keep_on(Ground)` | Whoever saves on this ground is back on it after loading. [How it works](saves.md#floors-that-only-your-mod-has). |
+| `Ground.name` | Goes into saves. Never change it, and do not use one that another mod may have. |
+| `Ground.frame` | Where the ground is, as a `Frame`. Empty while nobody can stand on it. |
+| `Ground.spot` | Gets the middle of the player's body in that frame. Returns where to put them after loading, or nothing. |
+| `Ground.leave` | Puts the player where the game has a floor without your mod. |
+| `Ground.back` | They are back after loading. May be left out. |
+| `Frame{origin, turn}`, `frame_of(o)` | A place and how it is turned. `in(pos)` and `out(pos)` convert from and to the world. |
 
 ## Input: input.hpp
 

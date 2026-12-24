@@ -360,6 +360,10 @@ const KeelApi* api() {
             own(m, h);
             return 1;
         };
+        a.disown = [](KeelMod* m, KeelObj h) {
+            GAME("disown", 0);
+            return (int)disown(m, h);
+        };
         a.mod_version = [](const char* id, char* o, int c) {
             GAME("mod_version", -1);
             auto m = id ? find_mod(id) : nullptr;

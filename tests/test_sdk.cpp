@@ -1,5 +1,6 @@
 // Offline tests of the SDK headers: the arithmetic against values worked out without them, and every engine call they
 // make against the engine's real signatures.
+#include <keel/ground.hpp>
 #include <keel/input.hpp>
 #include <keel/kit.hpp>
 #include <keel/math.hpp>
@@ -140,6 +141,7 @@ const std::map<std::string, std::string> SIGNATURES = {
     {"GetPlayerPawn", "Object WorldContextObject, Int PlayerIndex, ret Object"},
     {"GetPlayerViewPoint", "out Vector Location, out Rotator Rotation"},
     {"SetControlRotation", "Rotator NewRotation"},
+    {"GetControlRotation", "ret Rotator"},
     {"IsInputKeyDown", "Name Key, ret Bool"},
     {"WasInputKeyJustPressed", "Name Key, ret Bool"},
     {"WasInputKeyJustReleased", "Name Key, ret Bool"},
@@ -178,6 +180,7 @@ struct Thing {
     std::string cls, name;
     std::vector<std::string> bases;
     std::map<std::string, Thing*> refs;
+    std::vector<std::string> tags;
     bool alive = true;
 };
 struct Slot { // a parameter, a property or a member of the hit result
@@ -186,6 +189,7 @@ struct Slot { // a parameter, a property or a member of the hit result
     uint8_t raw[128]{};
     std::vector<void*> list;
     std::vector<Slot> members;
+    Thing* of = nullptr; // whose tags
 };
 struct Frame {
     Thing* on;
@@ -290,6 +294,12 @@ KeelApi table() {
     a.own = [](KeelMod*, KeelObj h) { return E->owned.push_back(thing(h)), 1; };
     a.prop = [](KeelObj h, const char* n, void** at) -> KeelProp* {
         auto t = thing(h);
+        if (t && n == std::string("Tags")) {
+            auto& s = *E->props.emplace_back(new_slot("Names", n));
+            s.of = t;
+            for (auto& tag : t->tags) s.list.push_back(&tag);
+            return *at = s.raw, (KeelProp*)&s;
+        }
         if (!t || !t->refs.count(n)) return nullptr;
         E->props.push_back(new_slot("Object", n));
         *(Thing**)E->props.back()->raw = t->refs[n];
@@ -304,7 +314,8 @@ KeelApi table() {
             {"Color", {"StructProperty", 16}}, {"Float", {"FloatProperty", 4}}, {"Int", {"IntProperty", 4}},
             {"Bool", {"BoolProperty", 1}}, {"Object", {"ObjectProperty", 8}}, {"Enum", {"EnumProperty", 1}},
             {"Name", {"NameProperty", 8}}, {"Weak", {"WeakObjectProperty", 8}}, {"Objects", {"ArrayProperty", 16}},
-            {"Enums", {"ArrayProperty", 16}}, {"Hit", {"StructProperty", 256}}};
+            {"Enums", {"ArrayProperty", 16}}, {"Names", {"ArrayProperty", 16}}, {"Tag", {"NameProperty", 8}},
+            {"Hit", {"StructProperty", 256}}};
         auto& t = types.at(slot(p)->kind);
         *i = {t.first, 0, t.second, 1, 1, 1, 0, 0, 0};
         return 1;
@@ -315,8 +326,10 @@ KeelApi table() {
             if (m.name == n) return *at = m.raw, (KeelProp*)&m;
         return nullptr;
     };
-    a.text_get = [](KeelProp* p, const void*, char* o, int c) { return copy(show(*slot(p)), o, c); };
-    a.text_set = [](KeelProp* p, void*, const char* v) {
+    a.text_get = [](KeelProp* p, const void* at, char* o, int c) {
+        return copy(slot(p)->kind == "Tag" ? **(std::string* const*)at : show(*slot(p)), o, c);
+    };
+    a.text_set = [](KeelProp* p, void* at, const char* v) {
         auto& s = *slot(p);
         if (s.kind == "Bool") return *s.raw = !strcmp(v, "True"), 1;
         if (s.kind == "Enum" && !ENUM_NAMES.count(v)) return 0;
@@ -325,14 +338,21 @@ KeelApi table() {
             if (strlen(v) > 2) s.list.resize(1 + std::count(v, v + strlen(v), ','));
             return 1;
         }
+        if (s.kind == "Names") { // (None,None), to be filled in
+            s.of->tags.assign(strlen(v) > 2 ? 1 + std::count(v, v + strlen(v), ',') : 0, "None");
+            s.list.clear();
+            for (auto& tag : s.of->tags) s.list.push_back(&tag);
+            return 1;
+        }
+        if (s.kind == "Tag") return **(std::string**)at = v, 1;
         if (s.kind != "Enum" && s.kind != "Name" && s.kind != "Enums") return 0;
         return s.text = v, 1;
     };
     a.array = [](KeelProp* p, const void*, void** d, int* n, KeelProp** in) {
         static Slot item;
-        item.kind = "Object";
         auto& s = *slot(p);
-        if (s.kind != "Objects") return 0;
+        item.kind = s.kind == "Names" ? "Tag" : "Object";
+        if (s.kind != "Objects" && s.kind != "Names") return 0;
         *d = s.list.data();
         *n = (int)s.list.size();
         *in = (KeelProp*)&item;
@@ -573,6 +593,136 @@ void test_calls(Check check) {
     E = nullptr;
 }
 
+// A deck that only a mod has, on a ship that moves: saving, and loading with and without the mod.
+void test_ground(Check check) {
+    using Note = keel::detail::Note;
+    Note n{"my-deck", {-2700.3, 0, 3}, {1, -2, 3}, 90, -10};
+    auto same = Note::parse(n.text());
+    check("a note survives being written", same && same->name == "my-deck" && is(same->spot, {-2700.3, 0, 3}) &&
+                                               is(same->left, {1, -2, 3}) && is(same->yaw, 90) && is(same->pitch, -10));
+    auto longer = Note::parse(n.text() + " 7 x"), shorter = Note::parse("KeelGround my-deck 1 2 3 4 5 6 7 8");
+    check("notes of other versions",
+        longer && is(longer->pitch, -10) && shorter && is(shorter->pitch, 8) && !shorter->stayed);
+    check("other tags are no notes", !Note::parse("Restored") && !Note::parse("KeelGround my-deck 1 2") &&
+                                         !Note::parse("Other my-deck 1 2 3 4 5 6 7 8 0") && !Note::parse(""));
+    keel::Frame ship{{1000, 0, 0}, {0, 90, 0}};
+    check(
+        "in and out of a frame", is(ship.out({100, 0, 5}), {1000, 100, 5}) && is(ship.in({1000, 100, 5}), {100, 0, 5}));
+
+    Engine engine;
+    E = &engine;
+    auto t = table();
+    auto old_api = keel::api;
+    auto old_self = keel::self;
+    keel::api = &t;
+    keel::self = nullptr;
+    make("World", "World");
+    auto pc = make("Controller", "PlayerController", {"Actor", "Controller"});
+    auto pawn = make("Pawn", "Hero", {"Actor", "Pawn", "VoyageCharacter"});
+    pawn->tags = {"One", "Two \"and\" C:\\Three"};
+    Vector at_{};
+    Rotator look{-10, 100, 0};
+    engine.answer = [&](Frame& f) {
+        auto& r = at(f, "ReturnValue");
+        if (f.fn == "GetPlayerController") put(r, pc);
+        if (f.fn == "GetPlayerPawn") put(r, pawn);
+        if (f.fn == "K2_GetActorLocation") put(r, at_);
+        if (f.fn == "GetControlRotation") put(r, look);
+        if (f.fn == "SetControlRotation") memcpy(&look, at(f, "NewRotation").raw, sizeof look);
+        if (f.fn == "K2_TeleportTo") memcpy(&at_, at(f, "DestLocation").raw, sizeof at_), *r.raw = 1;
+        if (f.fn == "K2_SetActorLocationAndRotation") memcpy(&at_, at(f, "NewLocation").raw, sizeof at_), *r.raw = 1;
+    };
+    bool built = true, room = true;
+    int back = 0;
+    auto deck = [&] {
+        keel::detail::Grounds g;
+        g.add({.name = "my-deck",
+            .frame = [&] { return built ? std::optional(ship) : std::nullopt; },
+            .spot = [](auto&, Vector p) { return p.x > 100 ? std::optional(p) : std::nullopt; },
+            .leave =
+                [&](auto&) {
+                    if (room) at_ = ship.out({50, 0, 0});
+                    return room;
+                },
+            .back = [&](auto&) { ++back; }});
+        return g;
+    };
+    const std::vector<std::string> plain = pawn->tags;
+    auto g = deck();
+    at_ = ship.out({50, 0, 0});
+    check("who is somewhere else stays there", !g.step_aside() && pawn->tags == plain && is(at_, ship.out({50, 0, 0})));
+    room = false;
+    at_ = ship.out({300, 20, 5});
+    check("no room to step aside: a note all the same",
+        !g.step_aside() && pawn->tags.size() == 3 && is(at_, ship.out({300, 20, 5})));
+    auto without_room = pawn->tags;
+    g.step_back();
+    g.saved();
+    check("which goes after the save", pawn->tags == plain && is(at_, ship.out({300, 20, 5})));
+    room = true;
+    check("stepping aside", g.step_aside() && is(at_, ship.out({50, 0, 0})) && pawn->tags.size() == 3);
+    auto in_the_save = pawn->tags;
+    ship.origin.x += 40; // it goes on meanwhile
+    g.step_back();
+    check("back at once, the note is still there", is(at_, ship.out({300, 20, 5})) && pawn->tags.size() == 3);
+    at_ = ship.out({310, 20, 5});
+    g.saved();
+    check("saved: one can go on walking", is(at_, ship.out({310, 20, 5})) && pawn->tags == plain);
+
+    auto load = [&](Vector where) { // a new game, the mod not ready yet
+        at_ = where;
+        pawn->tags = plain;
+        look = {};
+        built = false;
+        back = 0;
+        g = deck();
+        g.tick(0.02f);
+        pawn->tags = in_the_save; // the game hands them back a little later
+        for (int i = 0; i < 20; ++i) g.tick(0.02f);
+    };
+    ship = {{5000, 70, 0}, {0, -30, 0}};
+    load(ship.out({52, 3, 0}));
+    bool waits = is(at_, ship.out({52, 3, 0})) && !g.step_aside() && pawn->tags == in_the_save;
+    check("waiting for the deck, also over a save", waits && !back);
+    built = true;
+    g.tick(0.02f);
+    check("back on the deck after loading",
+        is(at_, ship.out({300, 20, 5}), 0.1) && is(look, {-10, -20, 0}) && pawn->tags == plain && back == 1);
+    load(ship.out({52, 3, 0}));
+    at_ = ship.out({50, 900, 0});
+    built = true;
+    g.tick(0.02f);
+    check("who walked away is left alone", is(at_, ship.out({50, 900, 0})) && pawn->tags == plain && !back);
+
+    std::swap(in_the_save, without_room);
+    load(ship.out({300, -900, -2000}));
+    built = true;
+    g.tick(0.02f);
+    check("who fell into the sea is picked up", is(at_, ship.out({300, 20, 5}), 0.1) && pawn->tags == plain);
+    std::swap(in_the_save, without_room);
+    load(ship.out({50, 0, 0}));
+    for (int i = 0; i < 130; ++i) g.tick(1);
+    built = true;
+    g.tick(0.02f);
+    check("a floor that comes too late is no surprise", is(at_, ship.out({50, 0, 0})) && pawn->tags == plain && !back);
+
+    pawn->tags = {"One", "KeelGround my-deck unreadable", "KeelGround somebody-else 1 2 3"};
+    g = deck();
+    g.step_aside();
+    check("old notes go, those of other mods stay",
+        pawn->tags == std::vector<std::string>{"One", "KeelGround somebody-else 1 2 3"});
+
+    int refused = 0;
+    for (auto name : {"", "two words", "quo\"te", "my-deck"}) try {
+            g.add({name, [] { return std::optional<keel::Frame>(); },
+                [](auto&, Vector) { return std::optional<Vector>(); }, [](auto&) { return true; }});
+        } catch (const keel::Error&) { ++refused; }
+    check("names that cannot be saved", refused == 4 && !engine.errors);
+    keel::api = old_api;
+    keel::self = old_self;
+    E = nullptr;
+}
+
 // One triangle of a roof in Blender's numbers, seen from above against the clock, as Blender has it.
 void test_blender_model(Check check) {
     auto m = keel::Model::parse("o roof\n#pivot 1 2 3\nv 0 0 1\nv 1 0 1\nv 0 1 1\nvt 0 0\nvt 1 0\nvt 0 1\nvn 0 0 1\n"
@@ -589,5 +739,6 @@ void test_blender_model(Check check) {
 void test_sdk(Check check) {
     test_math(check);
     test_calls(check);
+    test_ground(check);
     test_blender_model(check);
 }

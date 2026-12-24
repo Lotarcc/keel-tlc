@@ -149,6 +149,16 @@ void release(KeelMod* m, const KeelObj* only) {
                 if (a->data[i] == g) a->data[i] = nullptr;
 }
 void own(KeelMod* m, KeelObj h) { owned.emplace(m, h); }
+bool disown(KeelMod* m, KeelObj h) {
+    if (!h.ptr) return owned.erase(m), true;
+    size_t n = 0;
+    for (auto [i, e] = owned.equal_range(m); i != e;)
+        if (i->second.ptr == h.ptr)
+            i = owned.erase(i), ++n;
+        else
+            ++i;
+    return n;
+}
 static void destroy_owned(KeelMod* m) {
     std::vector<keel::Object> all;
     for (auto [i, e] = owned.equal_range(m); i != e; ++i) all.push_back(i->second);

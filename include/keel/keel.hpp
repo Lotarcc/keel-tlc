@@ -530,6 +530,10 @@ inline Object own(Object o) {
     if (o) api->own(self, o.raw());
     return o;
 }
+// The opposite, for the moment your mod is reloaded or switched off: what the player has built on must not fall down.
+// Give it a tag, and take it over again when your mod is back. False with a Keel older than 0.9.2.
+inline bool leave_behind(Object o) { return KEEL_HAS(api, disown) && o && api->disown(self, o.raw()); }
+inline bool leave_everything() { return KEEL_HAS(api, disown) && api->disown(self, KeelObj{}); }
 // Loads an asset or Blueprint class by path ("/Game/Dir/Name.Name", "/Game/Dir/BP_X.BP_X_C") and keeps it loaded.
 inline Object load(const std::string& path) {
     auto s = statics("KismetSystemLibrary");

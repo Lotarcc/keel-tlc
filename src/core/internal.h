@@ -39,6 +39,7 @@ bool load(KeelMod*); // or reload
 bool keep(KeelMod*, KeelObj);
 void release(KeelMod*, const KeelObj* only);
 void own(KeelMod*, KeelObj);
+bool disown(KeelMod*, KeelObj); // an empty one: all of them
 ue::TArray<ue::UObject*>* reference_list(ue::FProperty** prop);
 
 struct Shared { // what a mod offers to others

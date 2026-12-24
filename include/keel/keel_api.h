@@ -141,6 +141,8 @@ typedef struct KeelApi {
         KeelProp* structure, int index, char* out, int cap); // the index-th member of a struct, -1 behind the last
     int (*type_text)(KeelProp*, char* out, int cap);         // "ObjectProperty<Actor>"
     int (*accepts)(KeelProp*, KeelObj);                      // may this object be stored there
+    // --- since 0.9.2
+    int (*disown)(KeelMod*, KeelObj); // it stays in the world when the mod goes. An empty object: all the mod owns
 } KeelApi;
 
 // These sizes are part of the promise.
