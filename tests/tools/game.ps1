@@ -20,12 +20,13 @@ if ($Do -eq 'stop') {
     return
 }
 if (-not (Get-Game)) { Start-Game }
-Add-Type -Name Msg -Namespace Keel -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessageW(IntPtr w, uint m, IntPtr a, IntPtr b);'
+Add-Type -Name Msg -Namespace Keel -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessageW(IntPtr w, uint m, IntPtr a, IntPtr b); [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowExW(IntPtr p, IntPtr a, string c, string t);'
 $ready = $pressed = $false
 foreach ($i in 1..100) {
     Start-Sleep 1
     if (-not ($i % 20) -and -not (Get-Game)) { Start-Game } # Steam drops a start while the last game is still closing
-    $window = (Get-Game).MainWindowHandle
+    $process = Get-Game; $window = $process.MainWindowHandle
+    if ($process.MainWindowTitle -eq 'Mods detected') { [void][Keel.Msg]::PostMessageW([Keel.Msg]::FindWindowExW($window, 0, 'Button', 'OK'), 0xF5, 0, 0); continue } # the game's own question about other mods: OK
     if (-not $pressed -and $window -and (& $ctl find BP_VoyageWelcome_C 2>$null) -match 'Transient') { # "press any key": space, down and up
         [void][Keel.Msg]::PostMessageW($window, 0x100, 0x20, 0x390001)
         [void][Keel.Msg]::PostMessageW($window, 0x101, 0x20, [IntPtr]0xC0390001L)

@@ -188,7 +188,9 @@ std::optional<std::string> ask_game(const Game* g, const std::string& line, std:
         if (p != INVALID_HANDLE_VALUE) break;
     }
     if (p == INVALID_HANDLE_VALUE) {
-        why = any ? "The game is running but Keel is not answering. keel\\keel.log says why."
+        why = any ? "The game is running but Keel is not answering. If the game asks about mods in a small window, "
+                    "press OK "
+                    "there. Otherwise keel\\keel.log says why."
                   : "The game is not running.";
         return {};
     }

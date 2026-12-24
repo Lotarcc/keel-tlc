@@ -2,6 +2,11 @@
 
 What changed for players and mod authors. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+- Tested next to UE4SS, DML, AssetBridge and TLCFramework, also all of them together. [Details](docs/players/other-mod-tools.md#together)
+- `keelctl` says what to do when the game waits for an answer in its own window about mods.
+
 ## [0.9.0] - 2026-12-24
 
 The first public version, a beta. Tested with the Steam version of the game, build 0.12.0.656598 (Update 8).

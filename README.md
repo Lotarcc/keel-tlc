@@ -51,7 +51,7 @@ Steam leaves Keel and your mods where they are. At each start Keel checks that i
 Keel copies them at the start of the game whenever they have changed, and keeps the last 5 copies. A save made while a mod is off can lose what that mod added. [How saves and mods work together](docs/players/saves.md).
 
 **Can I use it next to UE4SS, DML, AssetBridge or Vortex?**
-Keel uses a different file to start, so they should not collide. That has not been tested yet. [What each one is for](docs/players/other-mod-tools.md).
+Yes for the first three: we have run all of them together with Keel in one game. Vortex has not been tested yet. [What each one is for](docs/players/other-mod-tools.md).
 
 **Something broke. Can I ask the developers of the game?**
 Please do not. They do not support a modded game. Remove your mods first, and if the problem is still there, it is theirs. If it is gone, [look here](docs/players/troubleshooting.md) or [tell us](https://github.com/Lotarcc/keel-tlc/issues/new/choose).
