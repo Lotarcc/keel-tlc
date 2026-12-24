@@ -83,7 +83,7 @@ To see what a class has, ask the running game with [keelctl](debugging.md#the-co
 |---|---|
 | whole number, number with a point | number |
 | yes or no | `true`, `false` |
-| text, name | string |
+| text, name | string. A text is read as the player sees it, in their language. |
 | choice (enum) | its name as a string: `"Movable"`. Writing also takes the number. |
 | struct | a table with the names of its members: `{X = 1, Y = 2, Z = 3}` |
 | list (array) | a list: `{1, 2, 3}` |
@@ -120,6 +120,12 @@ For functions with many parameters, give one table with their names:
 ```lua
 local light = keel.find_first("PointLightComponent")
 light:SetLightColor { NewLightColor = { R = 1, A = 1 }, bSRGB = true }
+```
+
+So if the only argument is itself a table, give its name too, or Keel takes its members for the names of parameters:
+
+```lua
+local ahead = keel.statics("KismetMathLibrary"):GetForwardVector { InRot = { Yaw = 90 } }
 ```
 
 Some functions have more than one result, which the engine calls *out* parameters. You get the return value first, then those in

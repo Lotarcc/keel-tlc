@@ -3,7 +3,7 @@ project(@NAME@ LANGUAGES CXX)
 
 # The folder of the unpacked Keel SDK. Empty: this version of it is downloaded into the build folder.
 set(KEEL_SDK "$ENV{KEEL_SDK}" CACHE PATH "Folder of the Keel SDK")
-set(KEEL_SDK_VERSION 0.9.0)
+set(KEEL_SDK_VERSION 0.9.1)
 if(NOT KEEL_SDK)
     include(FetchContent)
     set(KEEL_SDK_URL "https://github.com/Lotarcc/keel-tlc/releases/download/v${KEEL_SDK_VERSION}/keel-sdk-${KEEL_SDK_VERSION}.zip"

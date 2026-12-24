@@ -532,7 +532,7 @@ static void follow_changes() { // of mods that are there already
                     f != INVALID_HANDLE_VALUE) {
                     CloseHandle(f);
                     read_info(m); // an update brings its own mod.ini
-                    if (wanted(*m)) log(KEEL_LOG_INFO, "reloading " + m->name), load(m);
+                    if (wanted(*m)) log(KEEL_LOG_INFO, "reloading " + m->name), load(m), write_status("running");
                 }
             }
         }

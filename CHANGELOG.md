@@ -4,8 +4,17 @@ What changed for players and mod authors. The format follows [Keep a Changelog](
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-24
+
+### For players
+
 - Tested next to UE4SS, DML, AssetBridge and TLCFramework, also all of them together. [Details](docs/players/other-mod-tools.md#together)
 - `keelctl` says what to do when the game waits for an answer in its own window about mods.
+- A script that was stopped and then repaired is no longer listed as stopped.
+
+### For mod authors
+
+- Texts of the game are read as the player sees them, in the player's language. Before, names of items came as `LOCTABLE("...")`.
 
 ## [0.9.0] - 2026-12-24
 
@@ -37,4 +46,5 @@ The first public version, a beta. Tested with the Steam version of the game, bui
 - The files are not signed, so Smart App Control in Windows 11 can block them.
 - When Keel does not recognise the game, mods with `.pak` files are still loaded.
 
+[0.9.1]: https://github.com/Lotarcc/keel-tlc/releases/tag/v0.9.1
 [0.9.0]: https://github.com/Lotarcc/keel-tlc/releases/tag/v0.9.0

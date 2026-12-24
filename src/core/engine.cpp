@@ -162,6 +162,8 @@ bool is_a(const UStruct* c, FName n) {
 
 static UFunction* s2n;
 static UObject* s2n_obj;
+static UFunction* t2s; // may be missing, then texts are as the engine writes them
+static UObject* t2s_obj;
 static std::unordered_map<std::string, FName> name_cache;
 bool find_name(std::string_view s, FName& out) {
     if (auto i = name_cache.find(std::string(s)); i != name_cache.end()) {
@@ -298,8 +300,24 @@ static std::string take(FString& s) {
     s = {};
     return r;
 }
+// A text as the player sees it. The engine's own notation has the source text, or only the place in a table.
+static bool shown_text(const void* v, std::string& out) {
+    static bool busy; // somebody hooks the very function that is asked here
+    if (!t2s || busy) return false;
+    struct {
+        uint64_t in[2]; // an FText. The function only looks at it
+        FString ret;
+    } p{};
+    memcpy(p.in, v, sizeof p.in);
+    busy = true;
+    process_event(t2s_obj, t2s, &p);
+    busy = false;
+    out = take(p.ret);
+    return true;
+}
 std::string text_get(FProperty* p, const void* v) {
     std::string t = prop_type(p);
+    if (std::string s; t == "TextProperty" && shown_text(v, s)) return s;
     if (t == "StrProperty") {
         auto s = (const FString*)v;
         return s->data && s->num > 1 ? util::narrow({s->data, (size_t)s->num - 1}) : std::string();
@@ -373,9 +391,9 @@ UObject* game_engine() {
     return r;
 }
 bool verify(std::string& why) {
-    UClass *math = nullptr, *kstr = nullptr, *object = nullptr;
+    UClass *math = nullptr, *kstr = nullptr, *object = nullptr, *ktext = nullptr;
     UFunction* script = nullptr;
-    add_int = s2n = nullptr;
+    add_int = s2n = t2s = nullptr;
     each_object([&](UObject* o) {
         if (!o->cls) return true;
         std::string c = str(o->cls->name), n;
@@ -385,6 +403,8 @@ bool verify(std::string& why) {
                 math = (UClass*)o;
             else if (n == "KismetStringLibrary")
                 kstr = (UClass*)o;
+            else if (n == "KismetTextLibrary")
+                ktext = (UClass*)o;
             else if (n == "Object")
                 object = (UClass*)o;
         } else if (c == "Function") {
@@ -395,6 +415,8 @@ bool verify(std::string& why) {
                 add_int = f;
             else if (n == "Conv_StringToName")
                 s2n = f;
+            else if (n == "Conv_TextToString")
+                t2s = f;
             if (!(f->fflags & FUNC_Native) && f->func && !script) script = f;
         }
         return true;
@@ -424,6 +446,8 @@ bool verify(std::string& why) {
         return false;
     }
     str_prop = s2n->props;
+    t2s_obj = ktext ? ktext->cdo : nullptr;
+    if (!t2s || !t2s_obj || !shape(t2s, 32, 16, {{"TextProperty", 0}, {"StrProperty", 16}})) t2s = nullptr;
     void* pe = object->cdo->vt[VT_ProcessEvent];
     if (!in_text(pe) || !has_bytes(pe, 0x200, {0xF7, -1, 0xB0, 0, 0, 0, 0, 4, 0, 0})) {
         why = "MISMATCH: ProcessEvent slot";
